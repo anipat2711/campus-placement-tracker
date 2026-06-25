@@ -16,6 +16,10 @@ import { errorHandler } from './middleware/error.middleware.js';
 const app = express();
 const PORT = process.env.PORT || 5000;
 
+// Trust the first proxy (Render's load balancer) so express-rate-limit reads
+// the correct client IP from X-Forwarded-For in production.
+app.set('trust proxy', 1);
+
 // Core middleware.
 app.use(
   cors({
