@@ -19,8 +19,15 @@ const MODE_LABELS = { online: 'Online', onsite: 'Onsite' };
 
 function formatDateTime(date) {
   if (!date) return null;
-  // new Date(utcString).toLocaleString() renders in the user's local timezone.
-  return new Date(date).toLocaleString();
+  // Render the stored UTC instant in the user's local timezone.
+  return new Date(date).toLocaleString('en-IN', {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: true,
+  });
 }
 
 export default function InterviewCard({ interview, onEdit, onDelete }) {

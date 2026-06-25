@@ -42,15 +42,18 @@ const inputClass =
   'w-full bg-[#171717] border border-white/20 text-white rounded-lg px-4 py-2.5 focus:border-[#2ECC71] focus:ring-2 focus:ring-[#2ECC71]/20 focus:outline-none transition-all';
 const labelClass = 'text-gray-300 text-sm font-semibold mb-1 block';
 
-// Convert a stored UTC date into the local wall-clock value the
-// datetime-local input expects (YYYY-MM-DDTHH:mm).
-function toLocalDatetime(dateStr) {
-  if (!dateStr) return '';
-  const d = new Date(dateStr);
+// Convert a stored UTC ISO date into the local wall-clock value the
+// datetime-local input expects (YYYY-MM-DDTHH:mm), using the browser's tz.
+function toLocalInput(isoStr) {
+  if (!isoStr) return '';
+  const d = new Date(isoStr);
   if (Number.isNaN(d.getTime())) return '';
-  const offset = d.getTimezoneOffset();
-  const local = new Date(d.getTime() - offset * 60000);
-  return local.toISOString().slice(0, 16);
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  const hours = String(d.getHours()).padStart(2, '0');
+  const minutes = String(d.getMinutes()).padStart(2, '0');
+  return `${year}-${month}-${day}T${hours}:${minutes}`;
 }
 
 export default function InterviewModal({ isOpen, onClose, interview, applicationId }) {
@@ -78,7 +81,7 @@ export default function InterviewModal({ isOpen, onClose, interview, application
         applicationId: appId || '',
         roundNumber: interview.roundNumber ?? 1,
         roundType: interview.roundType || 'technical',
-        scheduledDate: toLocalDatetime(interview.scheduledDate),
+        scheduledDate: toLocalInput(interview.scheduledDate),
         duration: interview.duration ?? 60,
         mode: interview.mode || 'online',
         platform: interview.platform || '',
@@ -104,7 +107,11 @@ export default function InterviewModal({ isOpen, onClose, interview, application
       applicationId: lockedAppId || form.applicationId,
       roundNumber: Number(form.roundNumber),
       roundType: form.roundType,
-      scheduledDate: form.scheduledDate || undefined,
+      // Convert the local datetime-local value to a UTC instant on the client
+      // (browser knows the user's tz) so the server stores the correct moment.
+      scheduledDate: form.scheduledDate
+        ? new Date(form.scheduledDate).toISOString()
+        : undefined,
       duration: form.duration === '' ? undefined : Number(form.duration),
       mode: form.mode,
       platform: form.platform,
