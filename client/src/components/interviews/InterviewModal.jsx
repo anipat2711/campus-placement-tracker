@@ -42,12 +42,15 @@ const inputClass =
   'w-full bg-[#171717] border border-white/20 text-white rounded-lg px-4 py-2.5 focus:border-[#2ECC71] focus:ring-2 focus:ring-[#2ECC71]/20 focus:outline-none transition-all';
 const labelClass = 'text-gray-300 text-sm font-semibold mb-1 block';
 
-function toDateTimeLocal(value) {
-  if (!value) return '';
-  const d = new Date(value);
+// Convert a stored UTC date into the local wall-clock value the
+// datetime-local input expects (YYYY-MM-DDTHH:mm).
+function toLocalDatetime(dateStr) {
+  if (!dateStr) return '';
+  const d = new Date(dateStr);
   if (Number.isNaN(d.getTime())) return '';
-  const pad = (n) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  const offset = d.getTimezoneOffset();
+  const local = new Date(d.getTime() - offset * 60000);
+  return local.toISOString().slice(0, 16);
 }
 
 export default function InterviewModal({ isOpen, onClose, interview, applicationId }) {
@@ -75,7 +78,7 @@ export default function InterviewModal({ isOpen, onClose, interview, application
         applicationId: appId || '',
         roundNumber: interview.roundNumber ?? 1,
         roundType: interview.roundType || 'technical',
-        scheduledDate: toDateTimeLocal(interview.scheduledDate),
+        scheduledDate: toLocalDatetime(interview.scheduledDate),
         duration: interview.duration ?? 60,
         mode: interview.mode || 'online',
         platform: interview.platform || '',

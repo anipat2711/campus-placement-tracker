@@ -34,12 +34,8 @@ function formatDate(value) {
 
 function formatDateTime(value) {
   if (!value) return '';
-  return new Date(value).toLocaleString(undefined, {
-    month: 'short',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
+  // toLocaleString() renders the stored UTC instant in the user's local timezone.
+  return new Date(value).toLocaleString();
 }
 
 function StatCard({ icon, value, label, valueClass = 'text-white' }) {

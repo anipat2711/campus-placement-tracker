@@ -27,7 +27,8 @@ function isSameDay(a, b) {
 
 function formatTime(value) {
   if (!value) return '';
-  return new Date(value).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+  // toLocaleString() renders the stored UTC instant in the user's local timezone.
+  return new Date(value).toLocaleString();
 }
 
 function formatDate(value) {
